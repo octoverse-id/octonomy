@@ -81,3 +81,22 @@ updates:
     labels:
       - "dependencies"
       - "docker"
+    # Hold the base image on Python 3.14 while it can't move.
+    #
+    # Remove this when a Django LTS supports Python 3.15, and add 3.15 to the ci.yml test
+    # matrix in the same change. The project stays on the Django 5.2 LTS line (`<5.3`), and
+    # 5.2 supports Python 3.10-3.14 only — 5.2.20, the latest patch as of 2026-12-03, still
+    # stops at 3.14. Leaving 5.2 is a major bump under docs/versioning.md. 3.15 also needs a
+    # psycopg 3.3.x lock bump, since psycopg-binary 3.2.x ships no 3.15 wheels.
+    #
+    # Why the hold is needed at all: while a newer tag is on offer, Dependabot proposes only
+    # the tag move and closes the pending same-tag digest PR as superseded. PR #180
+    # (3.14 -> 3.15) superseded #174 that way and froze the pinned 3.14-slim digest at its
+    # 2026-09-19 build for ten weeks. Ignoring the tag move restores the digest refreshes.
+    #
+    # This is the narrow kind of ignore the dependabot-auto-merge.yml comment allows: it is
+    # bounded to versions >= 3.15, so 3.14-slim digest patches still arrive. It never
+    # suppresses a security refresh of the tag the image actually ships.
+    ignore:
+      - dependency-name: "python"
+        versions: [">=3.15"]
