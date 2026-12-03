@@ -13,6 +13,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   3.18.2). The declared `djangorestframework` range widens from `<3.18` to `<3.19` to admit the fix;
   its `>=3.15` floor and the Django and Python support ranges are unchanged.
 
+### Changed
+- Bumped the pinned `python:3.14-slim` base image digest to `sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604`.
+  The image now ships Python 3.14.10 (was 3.14.7) and picks up the Debian base updates since the
+  previous pin's 2026-09-19 build. Same tag; the supported Python range is unchanged. The base image
+  stays on Python 3.14: Django 5.2 LTS does not support 3.15.
+
 ## [3.2.1] - 2026-09-16
 
 A **patch** release. One user-visible fix: `GET /tags` emitted no `ORDER BY`, so paging it could
