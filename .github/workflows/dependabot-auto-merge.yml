@@ -2,14 +2,34 @@ name: Dependabot auto-merge
 
 # Auto-enables merge for Dependabot minor and patch updates once required
 # status checks pass. Major updates are intentionally left for manual review.
-# Requires repo settings: "Allow auto-merge" enabled, and branch protection on
-# the default branch requiring the CI checks (so auto-merge waits for green).
+# Requires repo settings: "Allow auto-merge" enabled, and the `main` ruleset
+# requiring the CI checks (so auto-merge waits for green).
+#
+# The merge runs on a GitHub App installation token, NOT GITHUB_TOKEN. With auto-merge
+# the merge is attributed to whoever enabled it, and GitHub never starts workflows from
+# events GITHUB_TOKEN causes — so a GITHUB_TOKEN-enabled merge lands on main silently:
+# no push-event CI run on main, and so no `edge` image, because publish-image.yml only
+# publishes from a green push-event CI run. That held for 8 of 8 auto-merges between
+# 2026-09-15 and 2026-12-03 (#183). Do not "simplify" the token back to
+# secrets.GITHUB_TOKEN: the merge would still happen, so nothing would visibly break.
+#
+# One-time setup — a GitHub App owned by the org, installed on this repository only,
+# webhook off, with repository permissions Contents, Pull requests and Workflows set
+# to read & write. Workflows is needed because github_actions updates edit
+# .github/workflows/*, and an App may not merge a workflow-file change without it.
+# Its Client ID and private key are stored as DEPENDABOT secrets (not Actions secrets)
+# named AUTOMERGE_APP_CLIENT_ID and AUTOMERGE_APP_PRIVATE_KEY: a workflow triggered by
+# dependabot[bot] can read only Dependabot secrets, so Actions secrets would arrive
+# empty. If either is missing the token step fails, nothing auto-merges, and every PR
+# waits for a human — the safe direction.
 
 on: pull_request
 
+# The job's own GITHUB_TOKEN only reads now: fetch-metadata reads the PR, and the merge
+# uses the App token minted below.
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
+  pull-requests: read
 
 jobs:
   auto-merge:
@@ -18,10 +38,10 @@ jobs:
     steps:
       - name: Fetch Dependabot metadata
         id: metadata
-        # SHA-pinned, not a mutable tag. This job holds `contents: write` and decides
-        # whether a PR merges without human review, and the whole decision is one output
-        # of this action — a repointed tag could report `semver-patch` for anything and
-        # auto-merge it into main. Dependabot reads the version comment to bump the pin.
+        # SHA-pinned, not a mutable tag. This job decides whether a PR merges without
+        # human review, and the whole decision is one output of this action — a
+        # repointed tag could report `semver-patch` for anything and auto-merge it into
+        # main. Dependabot reads the version comment to bump the pin.
         uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
       # An allowlist, not a denylist. `package-ecosystem != 'docker'` would fail OPEN:
       # a missing output is the empty string, which is != 'docker', so the base image
@@ -37,7 +57,11 @@ jobs:
       # still arrives, security digest bumps included, and only needs a human to click
       # merge. An `ignore` rule could suppress a digest patch outright, which is the
       # silent-inertness failure #132 was about.
-      - name: Enable auto-merge for minor and patch updates
+      #
+      # The allowlist gates the TOKEN, not just the merge: the App's credential is only
+      # ever minted for a PR that is allowed to auto-merge.
+      - name: Mint App token for allowlisted minor and patch updates
+        id: app-token
         # `github_actions` with an UNDERSCORE. Do not "correct" this to the hyphenated
         # `github-actions` that dependabot.yml uses — they are different strings from
         # different sources. fetch-metadata derives this output from the PR's branch name
@@ -53,7 +77,23 @@ jobs:
           || steps.metadata.outputs.package-ecosystem == 'github_actions')
           && (steps.metadata.outputs.update-type == 'version-update:semver-minor'
           || steps.metadata.outputs.update-type == 'version-update:semver-patch') }}
+        # SHA-pinned for the same reason as fetch-metadata: this action receives the App's
+        # private key.
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.AUTOMERGE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.AUTOMERGE_APP_PRIVATE_KEY }}
+          # No owner/repositories: the token is scoped to this repository only. The
+          # permission-* inputs narrow it to what one merge needs, even if the App's
+          # installation is ever granted more.
+          permission-contents: write
+          permission-pull-requests: write
+          permission-workflows: write
+      - name: Enable auto-merge
+        # Keyed to the token step's outcome rather than repeating the allowlist, so the
+        # gate has exactly one definition. A skipped token step skips this one too.
+        if: ${{ steps.app-token.outcome == 'success' }}
         run: gh pr merge --auto --merge "$PR_URL"
         env:
           PR_URL: ${{ github.event.pull_request.html_url }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
