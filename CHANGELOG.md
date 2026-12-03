@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+- Updated the lockfile to Django REST framework 3.18.3 for CVE-2026-114136, CVE-2026-114137, and
+  CVE-2026-114138 (upstream GHSA-33wh-fxxf-88vv, GHSA-3547-9m27-7rxg, GHSA-xw6w-gcfp-cf8m; fixed in
+  3.18.2). The declared `djangorestframework` range widens from `<3.18` to `<3.19` to admit the fix;
+  its `>=3.15` floor and the Django and Python support ranges are unchanged.
+
 ## [3.2.1] - 2026-09-16
 
 A **patch** release. One user-visible fix: `GET /tags` emitted no `ORDER BY`, so paging it could
