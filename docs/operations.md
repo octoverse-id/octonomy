@@ -81,7 +81,10 @@ GET /health/ready
 ```
 
 `/health/live` confirms the process is serving HTTP. `/health/ready` checks database connectivity
-and should be used for readiness gates.
+and should be used for readiness gates. It runs a query on every probe, so it answers
+`503 {"status": "unavailable"}` on the first probe after the database becomes unreachable, and
+`200` again once the database is back. Through 3.2.1 it could keep answering `200` for up to 60
+seconds (`CONN_MAX_AGE`) after the database went away (#177).
 
 ## Logging And Correlation
 

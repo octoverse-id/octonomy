@@ -866,6 +866,8 @@ paths:
       responses:
         '200':
           description: Service is ready.
+        '503':
+          description: The database is unreachable.
 components:
   schemas:
     Assignment:
