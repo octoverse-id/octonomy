@@ -19,6 +19,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   previous pin's 2026-09-19 build. Same tag; the supported Python range is unchanged. The base image
   stays on Python 3.14: Django 5.2 LTS does not support 3.15.
 
+### Fixed
+- **`GET /health/ready` kept answering `200` for up to 60 seconds after the database went away**
+  (#177). With `CONN_MAX_AGE=60`, each worker reuses its open connection, and the probe only opened
+  a cursor on it, which never reaches the server. It now runs `SELECT 1` on every probe, so it
+  answers `503 {"status": "unavailable"}` on the first probe after the database becomes
+  unreachable, and recovers to `200` once it is back. It also now catches every database error: a
+  dead connection can raise `InterfaceError`, which is not a `DatabaseError` and would have escaped
+  as a `500`. Kubernetes readiness probes and the Compose healthcheck wired to this endpoint now
+  take an instance out of rotation within one probe interval. Both OpenAPI schemas now document the
+  existing `503` response; no other path or schema changes.
+
 ## [3.2.1] - 2026-09-16
 
 A **patch** release. One user-visible fix: `GET /tags` emitted no `ORDER BY`, so paging it could
