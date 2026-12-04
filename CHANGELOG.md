@@ -7,17 +7,43 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.2.2] - 2026-12-04
+
+A **patch** release, mostly security: the lockfile moves to Django 5.2.19 and Django REST framework
+3.18.3, and the base image to Python 3.14.10. One user-visible fix: `GET /health/ready` could keep
+answering `200` for up to 60 seconds after the database went away. No new endpoint, field, setting,
+system check or dependency; no database migration. Both generated OpenAPI schemas differ from 3.2.1
+only in `info.version` and one newly documented `503` on `/health/ready`, a status that endpoint
+could already return. Rollback is a redeploy of 3.2.1, which brings back the CVEs fixed here.
+
+**Operator note.** `/health/ready` now runs `SELECT 1` on every probe: one trivial query per probe
+per instance. During a database outage instances now go not-ready within one probe interval rather
+than up to 60 seconds later, so expect a Kubernetes Service or load balancer to report no ready
+backends sooner. Nothing else about the outage changes: it ends when the database returns.
+
+One other runtime dependency moved: python-dotenv 1.2.3 → 1.2.4 (#173). The remaining commits never
+reach runtime: ruff 0.16.6 → 0.16.10 (#168, #170, #172, #173), pytest 9.1.1 → 9.2.0 (#178), GitHub
+Actions bumps (#171, #181), and a GitHub App token for Dependabot auto-merge so that merged
+dependency updates run CI on `main` (#184).
+
 ### Security
+- Updated the lockfile to Django 5.2.19 (from 5.2.17), which carries two upstream security releases
+  (#175, #186). [5.2.18] fixes CVE-2026-77050, CVE-2026-84429, CVE-2026-87890 and CVE-2026-87975,
+  and completes the fix for CVE-2026-15830. [5.2.19] fixes CVE-2026-108147, CVE-2026-111211,
+  CVE-2026-111362, CVE-2026-113593 and CVE-2026-114582. The declared Django range
+  (`>=5.2.8,<5.3`) already admitted both, so it is unchanged.
 - Updated the lockfile to Django REST framework 3.18.3 for CVE-2026-114136, CVE-2026-114137, and
   CVE-2026-114138 (upstream GHSA-33wh-fxxf-88vv, GHSA-3547-9m27-7rxg, GHSA-xw6w-gcfp-cf8m; fixed in
   3.18.2). The declared `djangorestframework` range widens from `<3.18` to `<3.19` to admit the fix;
-  its `>=3.15` floor and the Django and Python support ranges are unchanged.
+  its `>=3.15` floor and the Django and Python support ranges are unchanged (#182).
 
 ### Changed
-- Bumped the pinned `python:3.14-slim` base image digest to `sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604`.
+- Bumped the pinned `python:3.14-slim` base image digest from 3.2.1's `cad9a2c8…` to
+  `sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604` (#169, #185).
   The image now ships Python 3.14.10 (was 3.14.7) and picks up the Debian base updates since the
-  previous pin's 2026-09-19 build. Same tag; the supported Python range is unchanged. The base image
-  stays on Python 3.14: Django 5.2 LTS does not support 3.15.
+  2026-09-01 build 3.2.1 shipped on. Same tag; the supported Python range is unchanged. The base
+  image stays on Python 3.14: Django 5.2 LTS does not support 3.15, and Dependabot now ignores
+  `python` tags `>=3.15` so that it keeps proposing 3.14 digest refreshes instead.
 
 ### Fixed
 - **`GET /health/ready` kept answering `200` for up to 60 seconds after the database went away**
@@ -29,6 +55,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   as a `500`. Kubernetes readiness probes and the Compose healthcheck wired to this endpoint now
   take an instance out of rotation within one probe interval. Both OpenAPI schemas now document the
   existing `503` response; no other path or schema changes.
+
+[5.2.18]: https://docs.djangoproject.com/en/5.2/releases/5.2.18/
+[5.2.19]: https://docs.djangoproject.com/en/5.2/releases/5.2.19/
 
 ## [3.2.1] - 2026-09-16
 
@@ -660,7 +689,8 @@ Initial public release.
 - OpenAPI schema and Swagger/ReDoc docs via drf-spectacular.
 - Apache License 2.0.
 
-[Unreleased]: https://github.com/octoverse-id/octonomy/compare/v3.2.1...HEAD
+[Unreleased]: https://github.com/octoverse-id/octonomy/compare/v3.2.2...HEAD
+[3.2.2]: https://github.com/octoverse-id/octonomy/compare/v3.2.1...v3.2.2
 [3.2.1]: https://github.com/octoverse-id/octonomy/compare/v3.2.0...v3.2.1
 [3.2.0]: https://github.com/octoverse-id/octonomy/compare/v3.1.1...v3.2.0
 [3.1.1]: https://github.com/octoverse-id/octonomy/compare/v3.1.0...v3.1.1
