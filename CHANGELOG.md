@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Documentation
+
+- **The README lists the official client libraries** (#192): PHP, Go and TypeScript, each with what
+  it has published.
+
 ## [3.2.2] - 2026-12-04
 
 A **patch** release, mostly security: the lockfile moves to Django 5.2.19 and Django REST framework
