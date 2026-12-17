@@ -95,6 +95,10 @@ paths:
         name: resource_id
         schema:
           type: string
+        description: 'The resource''s id, exactly as it was assigned. It may contain
+          `/`: send it as is, or with each `/` percent-encoded as `%2F`; both reach
+          the same resource. Percent-encode any other character a URL path cannot
+          carry, such as `?`, `#`, `%` or a space.'
         required: true
       - in: path
         name: resource_type
@@ -137,6 +141,10 @@ paths:
         name: resource_id
         schema:
           type: string
+        description: 'The resource''s id, exactly as it was assigned. It may contain
+          `/`: send it as is, or with each `/` percent-encoded as `%2F`; both reach
+          the same resource. Percent-encode any other character a URL path cannot
+          carry, such as `?`, `#`, `%` or a space.'
         required: true
       - in: path
         name: resource_type
@@ -165,6 +173,10 @@ paths:
         name: resource_id
         schema:
           type: string
+        description: 'The resource''s id, exactly as it was assigned. It may contain
+          `/`: send it as is, or with each `/` percent-encoded as `%2F`; both reach
+          the same resource. Percent-encode any other character a URL path cannot
+          carry, such as `?`, `#`, `%` or a space.'
         required: true
       - in: path
         name: resource_type

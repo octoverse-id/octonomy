@@ -43,6 +43,10 @@ urlpatterns = [
     path("api/<version>/", include(api_patterns)),
 ]
 
+# Unmatched paths under /api/ answer with the JSON error envelope, not Django's HTML
+# page; everything else keeps the HTML page. Django calls this only when DEBUG is off.
+handler404 = "octonomy.core.views.not_found"
+
 # The optional operator admin. Mounted only when ADMIN_ENABLED, and placed before
 # the api/<version>/ catch-all above would ever matter (distinct prefix). When the
 # flag is off the route is simply absent, so a request to /admin/ 404s at the
