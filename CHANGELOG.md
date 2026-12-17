@@ -7,6 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.2.3] - 2026-12-17
+
+A **patch** release: a Django security update, and two fixes to how the API routes paths. A
+`resource_id` containing `/`, which writes have always accepted, can now be addressed by the
+resource routes. An unmatched path under `/api/` now answers with the JSON error envelope instead of
+an HTML page. No new endpoint, field, setting, system check or dependency; no database migration.
+Both generated OpenAPI schemas differ from 3.2.2 only in `info.version` and a new description on the
+`resource_id` path parameter. Requests that used to fail now succeed, and nothing that answered
+before answers differently. Rollback is a redeploy of 3.2.2, which brings back the CVEs fixed here
+and makes such resources unreachable by path again; no data changes either way.
+
+**Operator note.** The `request_completed` log line now carries `error_code: "not_found"` for a
+request to an unmatched `/api/` path, where it used to be `null`. A dashboard or alert that counts
+4xx responses by `error_code` will start counting these under `not_found`.
+
+### Security
+- Updated the lockfile to Django 5.2.20 (from 5.2.19), an upstream security release (#194).
+  [5.2.20] fixes CVE-2026-132092 (SQL injection via `Range` and `In` lookups), CVE-2026-132809,
+  CVE-2026-127929, CVE-2026-119642, CVE-2026-125673, CVE-2026-115868 and CVE-2026-124827. The
+  declared Django range (`>=5.2.8,<5.3`) already admitted it, so it is unchanged.
+
 ### Fixed
 
 - **A `resource_id` containing `/` can be addressed by the resource routes** (#191). Writes have
@@ -32,6 +53,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   example and names each SDK's verifier. Before this, the webhook consumer's page named the header
   but did not say how to check it. A new test pins the scheme to a fixed vector that `openssl`
   computed outside Octonomy.
+
+[5.2.20]: https://docs.djangoproject.com/en/5.2/releases/5.2.20/
 
 ## [3.2.2] - 2026-12-04
 
@@ -715,7 +738,8 @@ Initial public release.
 - OpenAPI schema and Swagger/ReDoc docs via drf-spectacular.
 - Apache License 2.0.
 
-[Unreleased]: https://github.com/octoverse-id/octonomy/compare/v3.2.2...HEAD
+[Unreleased]: https://github.com/octoverse-id/octonomy/compare/v3.2.3...HEAD
+[3.2.3]: https://github.com/octoverse-id/octonomy/compare/v3.2.2...v3.2.3
 [3.2.2]: https://github.com/octoverse-id/octonomy/compare/v3.2.1...v3.2.2
 [3.2.1]: https://github.com/octoverse-id/octonomy/compare/v3.2.0...v3.2.1
 [3.2.0]: https://github.com/octoverse-id/octonomy/compare/v3.1.1...v3.2.0
