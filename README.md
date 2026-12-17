@@ -292,8 +292,8 @@ Official client libraries for the REST API:
 | Language | Package | Published |
 | --- | --- | --- |
 | PHP | [`octoverse-id/octonomy-php`](https://github.com/octoverse-id/octonomy-php) | `2.0.0` for PHP 8.2+ and `1.0.0` for PHP 7.4+, on [Packagist](https://packagist.org/packages/octoverse-id/octonomy-php) |
-| Go | [`github.com/octoverse-id/octonomy-go`](https://github.com/octoverse-id/octonomy-go) | `v1.1.0`; the `/v2` module is in pre-release (`v2.0.0-rc.1`) |
-| TypeScript | [`@octoverse-id/octonomy`](https://github.com/octoverse-id/octonomy-js) | Not yet published to npm |
+| Go | [`github.com/octoverse-id/octonomy-go`](https://github.com/octoverse-id/octonomy-go) | `v2.0.0` as the `/v2` module (Go 1.24+), and `v1.1.1` |
+| TypeScript | [`@octoverse-id/octonomy`](https://github.com/octoverse-id/octonomy-js) | `1.0.0` on [npm](https://www.npmjs.com/package/@octoverse-id/octonomy), for Node.js 22+ |
 
 ## Documentation
 
