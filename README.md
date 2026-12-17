@@ -285,6 +285,16 @@ curl "http://localhost:8000/api/v2/audit-logs?action=assignment.created" \
   -H "X-Tenant-ID: tenant_demo"
 ```
 
+## Client Libraries
+
+Official client libraries for the REST API:
+
+| Language | Package | Published |
+| --- | --- | --- |
+| PHP | [`octoverse-id/octonomy-php`](https://github.com/octoverse-id/octonomy-php) | `2.0.0` for PHP 8.2+ and `1.0.0` for PHP 7.4+, on [Packagist](https://packagist.org/packages/octoverse-id/octonomy-php) |
+| Go | [`github.com/octoverse-id/octonomy-go`](https://github.com/octoverse-id/octonomy-go) | `v2.0.0` as the `/v2` module (Go 1.24+), and `v1.1.1` |
+| TypeScript | [`@octoverse-id/octonomy`](https://github.com/octoverse-id/octonomy-js) | `1.0.0` on [npm](https://www.npmjs.com/package/@octoverse-id/octonomy), for Node.js 22+ |
+
 ## Documentation
 
 - [Architecture](docs/architecture.md) — system design, layers, and extension points.
