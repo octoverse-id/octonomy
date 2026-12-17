@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **A `resource_id` containing `/` can be addressed by the resource routes** (#191). Writes have
+  always accepted such an id, but `resources/{type}/{id}/tags` and
+  `resources/{type}/{id}/audit-logs` answered `404` for it, sent as is or encoded as `%2F`, so its
+  tags could not be listed or replaced, nor its audit log read, by path. Both routes now take the
+  whole id, on `/api/v1` and `/api/v2`. Nothing that answered before answers differently. The two
+  OpenAPI schemas change only in the `resource_id` path parameter's new description.
+  `docs/api.md` describes the id rules, including why an id with an empty or dot part, such as
+  `a//b` or `a/../b`, is safer reached through the query-string and body calls.
+- **An unmatched path under `/api/` answers with the JSON error envelope** (#191): `404` with
+  code `not_found`, the message `No API endpoint matches this path.`, and the request id. Before,
+  Django's HTML page answered, with no error code or request id. Paths outside `/api/` keep the
+  HTML page.
+
 ### Documentation
 
 - **The README lists the official client libraries** (#192): PHP, Go and TypeScript, each with what

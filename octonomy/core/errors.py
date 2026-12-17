@@ -93,29 +93,30 @@ class ScopeImmutableError(ConflictError):
     message = "A row's application and namespace scope cannot be changed after creation."
 
 
-def error_response(code: str, message: str, details: Any, request, http_status: int) -> Response:
+def error_envelope(code: str, message: str, details: Any, request) -> dict[str, Any]:
     request_id = getattr(request, "request_id", None)
     # Stamp the error code onto the underlying HttpRequest so request-completion
     # logging can report the failure reason (4xx-by-reason and auth-deny metrics).
     # Every API error funnels through here, so this is the single place that sees
-    # the resolved code for both DRF and Octonomy domain errors.
+    # the resolved code for DRF errors, Octonomy domain errors, and unmatched API paths.
     if request is not None:
         underlying = getattr(request, "_request", request)
         underlying.error_code = code
     # Keep every public API error in one envelope so clients can reliably inspect
     # error.code, error.message, error.details, and error.request_id regardless of
-    # whether the error came from DRF or Octonomy domain validation.
-    return Response(
-        {
-            "error": {
-                "code": code,
-                "message": message,
-                "details": details,
-                "request_id": request_id,
-            }
-        },
-        status=http_status,
-    )
+    # whether the error came from DRF, Octonomy domain validation, or the URL resolver.
+    return {
+        "error": {
+            "code": code,
+            "message": message,
+            "details": details,
+            "request_id": request_id,
+        }
+    }
+
+
+def error_response(code: str, message: str, details: Any, request, http_status: int) -> Response:
+    return Response(error_envelope(code, message, details, request), status=http_status)
 
 
 def exception_handler(exc, context):

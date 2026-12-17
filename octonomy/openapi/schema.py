@@ -10,6 +10,22 @@ v2 schema (``generator.api_version == "v2"``) and leaves the v1 schema untouched
 from __future__ import annotations
 
 from drf_spectacular.settings import spectacular_settings
+from drf_spectacular.utils import OpenApiParameter
+
+# The {resource_id} path parameter of the resource routes, on both versions. Writes accept
+# any non-blank resource_id, `/` included, and the routes use Django's `path` converter so
+# such an id is still addressable (#191); say so where client generators will read it.
+RESOURCE_ID_PATH_PARAMETER = OpenApiParameter(
+    "resource_id",
+    str,
+    OpenApiParameter.PATH,
+    description=(
+        "The resource's id, exactly as it was assigned. It may contain `/`: send it as "
+        "is, or with each `/` percent-encoded as `%2F`; both reach the same resource. "
+        "Percent-encode any other character a URL path cannot carry, such as `?`, `#`, "
+        "`%` or a space."
+    ),
+)
 
 NAMESPACE_TYPE_PARAMETER = {
     "name": "X-Namespace-Type",

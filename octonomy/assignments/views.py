@@ -45,6 +45,7 @@ from octonomy.core.selectors import (
 )
 from octonomy.core.serializers import response_serializer_context
 from octonomy.core.versioning import usage_count_mode_for_request
+from octonomy.openapi.schema import RESOURCE_ID_PATH_PARAMETER
 from octonomy.tags.models import Tag
 from octonomy.tags.selectors import apply_usage_counts
 from octonomy.tags.serializers import TagSerializer
@@ -195,6 +196,7 @@ def bulk_remove(request):
 @extend_schema(
     methods=["GET"],
     parameters=[
+        RESOURCE_ID_PATH_PARAMETER,
         OpenApiParameter("application_id", str, required=True),
         OpenApiParameter("include_inactive", bool, required=False),
         OpenApiParameter("type", str, required=False),
@@ -205,6 +207,7 @@ def bulk_remove(request):
 )
 @extend_schema(
     methods=["POST"],
+    parameters=[RESOURCE_ID_PATH_PARAMETER],
     request=ResourceReplaceSerializer,
     responses=ResourceTagSerializer(many=True),
 )

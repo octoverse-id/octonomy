@@ -252,6 +252,10 @@ Errors use this shape:
 }
 ```
 
+A path under `/api/` that matches no endpoint also answers `404` in this shape, with code
+`not_found` and the message `No API endpoint matches this path.` Paths outside `/api/` keep an
+HTML error page.
+
 Audit endpoints:
 
 ```text
@@ -328,6 +332,26 @@ Assignment writes can use aliases:
 
 `POST /tag-assignments` accepts exactly one of `tag_id`, `alias_id`, or `alias_slug`.
 Bulk assign and resource replace accept `tag_ids`, `alias_slugs`, or both.
+
+Resource endpoints carry the resource's id in the path:
+
+```text
+GET /api/v2/resources/{resource_type}/{resource_id}/tags
+POST /api/v2/resources/{resource_type}/{resource_id}/tags
+GET /api/v2/resources/{resource_type}/{resource_id}/audit-logs
+```
+
+`resource_id` is the id exactly as it was assigned, and it may contain `/`. Send it as is
+(`/resources/product/sku/2024/blue/tags`) or with each `/` percent-encoded as `%2F`; Octonomy
+decodes both to the same id. Some proxies refuse or rewrite an encoded slash, so the literal
+form is the safer one. Percent-encode any other character a URL path cannot carry, such as `?`,
+`#`, `%` or a space.
+
+Octonomy also routes an id with an empty or dot part, such as `a//b`, `/a`, `a/` or `a/../b`,
+but HTTP clients and proxies commonly merge repeated slashes and resolve `.` and `..` before the
+request arrives, so such a path may reach a different resource or none. Reach such an id through
+the calls that carry it in the query string or body instead: `GET /api/v2/tags/{tag_id}/resources`,
+`GET /api/v2/audit-logs?resource_type=...&resource_id=...`, and `DELETE /api/v2/tag-assignments`.
 
 Paginated list endpoints use:
 

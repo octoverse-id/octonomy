@@ -1,9 +1,15 @@
 from __future__ import annotations
 
 from django.db import Error, connections
+from django.http import JsonResponse
+from django.views.defaults import page_not_found
 from drf_spectacular.utils import OpenApiResponse, extend_schema
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
+
+from octonomy.core.errors import error_envelope
+
+API_PATH_PREFIX = "/api/"
 
 
 @extend_schema(responses={200: OpenApiResponse(description="Service is live.")})
@@ -39,3 +45,18 @@ def ready(request):
     except Error:
         return Response({"status": "unavailable"}, status=503)
     return Response({"status": "ok"})
+
+
+def not_found(request, exception):
+    # The project's handler404. DRF already answers a 404 inside a matched API view with
+    # the error envelope; this covers a path under /api/ that matches no route at all,
+    # which otherwise got Django's HTML page, so a client saw a 404 with no `not_found`
+    # code and no request id (#191). Paths outside /api/, such as /admin/ and /health/,
+    # keep Django's page. path_info, not path, so a deployment under a script prefix
+    # still recognises its API paths.
+    if not request.path_info.startswith(API_PATH_PREFIX):
+        return page_not_found(request, exception)
+    return JsonResponse(
+        error_envelope("not_found", "No API endpoint matches this path.", {}, request),
+        status=404,
+    )

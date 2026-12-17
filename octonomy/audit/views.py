@@ -9,6 +9,7 @@ from octonomy.core.api import api_view
 from octonomy.core.auth import GLOBAL_SCOPE, request_include_global, require_scopes
 from octonomy.core.pagination import OctonomyLimitOffsetPagination
 from octonomy.core.serializers import response_serializer_context
+from octonomy.openapi.schema import RESOURCE_ID_PATH_PARAMETER
 
 
 def require_tenant(request) -> str:
@@ -86,6 +87,7 @@ def tag_audit_logs(request, tag_id):
 
 @extend_schema(
     parameters=[
+        RESOURCE_ID_PATH_PARAMETER,
         OpenApiParameter("application_id", str, required=False),
         OpenApiParameter("action", str, required=False),
         OpenApiParameter("actor_id", str, required=False),
