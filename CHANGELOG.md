@@ -11,6 +11,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **The README lists the official client libraries** (#192): PHP, Go and TypeScript, each with what
   it has published.
+- **`docs/events.md` explains how to verify `X-Octonomy-Signature`** (#190): verify the raw body
+  before parsing it, check the header's form and compare in constant time, rely on deduplication by
+  `id` to discard replays, and accept both secrets while rotating. The page includes a Python
+  example and names each SDK's verifier. Before this, the webhook consumer's page named the header
+  but did not say how to check it. A new test pins the scheme to a fixed vector that `openssl`
+  computed outside Octonomy.
 
 ## [3.2.2] - 2026-12-04
 

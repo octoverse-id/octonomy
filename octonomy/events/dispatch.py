@@ -121,6 +121,10 @@ def _webhook_headers(event: OutboxEvent, body: bytes, signing_secret: str) -> di
 
 
 def _webhook_signature(body: bytes, signing_secret: str) -> str:
+    # Consumer contract, documented in docs/events.md#verifying-a-delivery and
+    # implemented by the official SDKs: HMAC-SHA256 over the exact bytes posted,
+    # keyed with the secret's UTF-8 bytes, sent as `sha256=<64 lowercase hex>`.
+    # Changing any of these breaks verification at every existing consumer.
     digest = hmac.new(signing_secret.encode("utf-8"), body, hashlib.sha256).hexdigest()
     return f"sha256={digest}"
 
