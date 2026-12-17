@@ -16,6 +16,7 @@ from django.utils import timezone
 from octonomy.events.dispatch import (
     LoggingEventTransport,
     WebhookEventTransport,
+    _webhook_signature,
     dispatch_outbox_events,
     serialize_outbox_event,
     transport_from_settings,
@@ -405,6 +406,20 @@ def test_webhook_transport_posts_signed_event():
     assert headers["X-octonomy-request-id"] == "req_test"
     expected_signature = hmac.new(b"secret", body, hashlib.sha256).hexdigest()
     assert headers["X-octonomy-signature"] == f"sha256={expected_signature}"
+
+
+def test_webhook_signature_matches_the_documented_consumer_contract():
+    # docs/events.md#verifying-a-delivery tells consumers, and the PHP, Go and
+    # TypeScript SDKs implement, exactly this: an HMAC-SHA256 keyed with the
+    # secret's UTF-8 bytes, sent as `sha256=` plus 64 lowercase hex digits. The
+    # expected value was computed outside Octonomy, with
+    # `printf '%s' "$body" | openssl dgst -sha256 -hmac 'sécret-ключ'`, so a change
+    # to the key encoding or the digest format fails here, not at every consumer.
+    body = b'{"id":"00000000-0000-0000-0000-000000000000"}'
+
+    signature = _webhook_signature(body, "sécret-ключ")
+
+    assert signature == "sha256=ff1fb7f7c0c9b83817f1ecb35b21e1a44f30e7244e95bd3a2c9159c33f3a4b68"
 
 
 def test_webhook_transport_raises_for_non_2xx_response():

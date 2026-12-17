@@ -55,6 +55,7 @@ without removing, renaming, or changing the meaning of any pre-existing field.
   (`X-Octonomy-Event-ID`, `X-Octonomy-Event-Type`, `X-Octonomy-Tenant-ID`,
   `X-Octonomy-Request-ID`, `X-Octonomy-Signature`) are unchanged; read
   `namespace_type`/`namespace_id` from the parsed body to partition events.
+  [Verify the signature](#verifying-a-delivery) before parsing the body.
 
 ## Consumer routing guidance
 
@@ -90,6 +91,70 @@ Delivery is **at-least-once and unchanged by the namespace fields.**
   the same shape and namespace as the original.
 - Ordering is best-effort by creation time and is not guaranteed under retries.
   Events within one operation share `operation_id` but may arrive interleaved.
+
+## Verifying a delivery
+
+Every webhook request carries `X-Octonomy-Signature: sha256=<hex digest>`. The
+digest is an HMAC-SHA256 of the request body, keyed with the UTF-8 bytes of the
+`OCTONOMY_WEBHOOK_SIGNING_SECRET` the operator configured (see
+[`docs/operations.md`](operations.md#outbox-dispatcher)). The UTF-8 encoding
+matters only for a secret that is not plain ASCII, but then it decides the
+digest.
+
+Check every delivery before acting on it:
+
+1. **Verify the raw body, before parsing it.** The digest covers the exact
+   bytes Octonomy sent. Read the request body as bytes, verify those, and parse
+   the JSON only once the signature checks out. Parsing the body and serializing
+   it again can change key order, whitespace or escaping, and then a genuine
+   delivery fails to verify.
+2. **Check the header's form, then compare in constant time.** Octonomy always
+   sends `sha256=` followed by 64 lowercase hexadecimal digits. Reject a missing
+   header, or one of any other form, before comparing anything. Then compare
+   the digest you computed with the one received using a constant-time function:
+   `hmac.compare_digest` in Python, `hash_equals` in PHP, `hmac.Equal` in Go, or
+   `crypto.timingSafeEqual` in Node.js. Never use `==`. An ordinary comparison
+   stops at the first character that differs, so its timing tells an attacker
+   how much of a forged signature is right. `crypto.timingSafeEqual` throws on
+   inputs of different lengths, which the form check has already ruled out.
+3. **The signature proves origin, not freshness.** It covers the body alone,
+   and no timestamp is signed, so a captured delivery verifies again whenever
+   it is resent. The body's `id` is signed, though, and the
+   [deduplication on `id`](#delivery-and-replay-semantics) that at-least-once
+   delivery already requires also discards a replay. It does so only while you
+   still hold the ids you have seen: a replayed delivery whose `id` you no
+   longer hold verifies and is processed again.
+
+In Python:
+
+```python
+import hashlib
+import hmac
+import re
+
+_SIGNATURE = re.compile(r"sha256=([0-9a-f]{64})")
+
+
+def verify_delivery(secret: str, signature_header: str | None, raw_body: bytes) -> bool:
+    match = _SIGNATURE.fullmatch(signature_header or "")
+    if match is None:
+        return False
+    expected = hmac.new(secret.encode("utf-8"), raw_body, hashlib.sha256).hexdigest()
+    return hmac.compare_digest(expected, match.group(1))
+```
+
+The official [client libraries](../README.md#client-libraries) implement this
+check: `Webhook::verify()` in `octoverse-id/octonomy-php`, `webhook.Verify` and
+`webhook.Handler` in the `/v2` module of `octonomy-go`, and `verifyWebhook()` in
+`@octoverse-id/octonomy`.
+
+**Rotating the secret.** Octonomy signs with one secret at a time, and it signs
+each delivery attempt when it sends it, so a retry after the change carries the
+new secret's signature. Each dispatcher run reads the secret from its
+environment, so runs that overlap the change can sign with either secret. Accept
+both while you rotate: add the new secret to the consumer, change
+`OCTONOMY_WEBHOOK_SIGNING_SECRET` in the dispatcher's environment, and remove the
+old secret once no run is still using it.
 
 ## Event types
 

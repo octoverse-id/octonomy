@@ -571,8 +571,9 @@ Webhook requests use `POST` with `Content-Type: application/json` and the same e
 as the logging transport. Requests include `X-Octonomy-Event-ID`, `X-Octonomy-Event-Type`,
 `X-Octonomy-Tenant-ID`, optional `X-Octonomy-Request-ID`, and `X-Octonomy-Signature`.
 The signature value is `sha256=<hex digest>` where the digest is HMAC SHA-256 over the request
-body using `OCTONOMY_WEBHOOK_SIGNING_SECRET`. `OCTONOMY_WEBHOOK_URL` must be an absolute `http`
-or `https` URL, webhook dispatch does not follow redirects, and
+body using `OCTONOMY_WEBHOOK_SIGNING_SECRET`; [`docs/events.md`](events.md#verifying-a-delivery)
+tells consumers how to verify it and how to rotate the secret. `OCTONOMY_WEBHOOK_URL` must be an
+absolute `http` or `https` URL, webhook dispatch does not follow redirects, and
 `OCTONOMY_OUTBOX_CLAIM_TIMEOUT_SECONDS` must be greater than
 `OCTONOMY_WEBHOOK_TIMEOUT_SECONDS`.
 
