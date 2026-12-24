@@ -418,6 +418,20 @@ def test_swagger_disables_the_online_validator_badge():
     assert '"validatorUrl": null' in render("/api/docs/swagger/")
 
 
+def test_swagger_does_not_keep_the_service_token_in_browser_storage():
+    """``persistAuthorization: true`` copies the pasted bearer token into localStorage.
+
+    It then survives closing the tab, and service tokens have no expiry unless one is set.
+    Asserted on the rendered page because the settings blob is a string this app builds, so
+    drf-spectacular's own defaults do not apply to it.
+    """
+
+    body = render("/api/docs/swagger/")
+
+    assert '"persistAuthorization": false' in body
+    assert '"persistAuthorization": true' not in body
+
+
 # --- Configuration locks ---------------------------------------------------------------
 
 

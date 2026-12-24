@@ -12,6 +12,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Updated the lockfile to sqlparse 0.6.1 (from 0.6.0), which fixes CVE-2026-112307 (#199). sqlparse
   is a dependency of Django. Octonomy does not call the affected code, but the required `security`
   check fails while the older version is locked.
+- **The Swagger UI page no longer keeps your service token in the browser** (#199). It used to save
+  the token in local storage, where it stayed after the tab was closed. You now paste it again after
+  a reload. Upgrading does not remove a copy saved earlier; `docs/api.md` says how to clear it.
+- **The example nginx config limits admin login attempts** (#199): ten a minute per client address
+  after a burst of five, then `429`. Existing hosts get it only by updating their copy of
+  `deploy/systemd/nginx-octonomy.conf`. `docs/operations.md` covers Kubernetes and Compose.
+- Every action in `ci.yml` is now pinned to a full commit SHA, as `publish-image.yml` already was
+  (#199).
+
+### Changed
+
+- The Kubernetes example and guide now say that the community `ingress-nginx` controller was retired
+  in March 2026 and no longer gets security fixes (#199).
+- `.omc/` (local agent session files) is ignored by git and left out of the image build (#199).
 
 ## [3.2.3] - 2026-12-17
 
