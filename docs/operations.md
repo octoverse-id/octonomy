@@ -51,6 +51,12 @@ system check `octonomy.W001` surfaces on `python manage.py check --deploy` as a 
   (`DJANGO_SUPERUSER_PASSWORD=… manage.py createsuperuser --noinput`, which stock Django skips) and the
   interactive prompt (whose stock "bypass password validation?" escape hatch is disabled here). A
   password that fails the policy aborts the command, so choose a strong, unique one.
+- **Limit login attempts at the proxy.** Octonomy does not slow down or lock out repeated wrong
+  passwords. The shipped `deploy/systemd/nginx-octonomy.conf` allows ten login attempts a minute per
+  client address, after a burst of five, and then answers `429`. Hosts installed from an older copy
+  of that file need to pick the change up. On Kubernetes and Docker Compose the proxy is yours: put
+  the same kind of limit on `POST /admin/login/` there, or keep `/admin/` off the public address
+  altogether.
 - **Use non-default secrets.** `DJANGO_SECRET_KEY` and `SERVICE_TOKEN_PEPPER` must be set to
   non-default values when `DEBUG=false` (enforced at boot), and `ALLOWED_HOSTS` must list your real
   hosts and must not be `*`.

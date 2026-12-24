@@ -1,10 +1,14 @@
-# Public entry point with TLS. This example targets the ingress-nginx controller and
-# cert-manager; adjust annotations/ingressClassName for your controller. The ingress
-# terminates TLS and forwards X-Forwarded-Proto, so Django sees the original scheme.
+# Public entry point with TLS, using cert-manager. The ingress terminates TLS and forwards
+# X-Forwarded-Proto, so Django sees the original scheme.
+#
+# CHOOSE A MAINTAINED CONTROLLER. `ingressClassName: nginx` below was written for the
+# community ingress-nginx controller, which was retired in March 2026 and no longer gets
+# security fixes. Set ingressClassName (and any annotations) for the controller you run.
 #
 # If you enable the optional admin console (OCTONOMY_ADMIN_ENABLED=true), also set
 # OCTONOMY_TRUST_FORWARDED_PROTO=true so its CSRF/secure-cookie logic honors HTTPS.
-# See docs/operations.md "Admin console".
+# Also rate-limit /admin/login/ in your controller, or keep /admin/ off this public host.
+# See docs/operations.md "Admin Console".
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
