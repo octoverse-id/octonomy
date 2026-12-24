@@ -28,6 +28,10 @@ tenant_id
 Every tag and assignment has a `tenant_id`. Assignments also require `application_id`.
 Tags may be shared across applications by leaving `application_id` null.
 
+Shared rows are writable only with a tenant-wide grant. The permission class authorizes the
+application a request *names*; `require_row_write_access` then authorizes the application of the row
+itself, because the two can differ (a query string can name an application while the row is shared).
+
 The **namespace** layer sits below application for merchant/sub-tenant isolation (for example, a
 marketplace where each merchant needs a private tag space inside one application). Rows with
 `namespace_type`/`namespace_id` both null are **global** — visible tenant-wide (or application-wide)

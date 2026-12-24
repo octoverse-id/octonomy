@@ -158,6 +158,24 @@ def test_scope_immutable_409_is_documented_on_detail_patch_both_versions(v1_sche
         assert all("409" not in op["responses"] for op in get_ops)
 
 
+def test_shared_row_write_rule_is_documented_on_both_versions(v1_schema, v2_schema):
+    """The tenant-wide grant rule reads the same on every taxonomy write, in text only.
+
+    No operation lists its 400s, and adding one would be an additive contract change.
+    """
+
+    for version, schema in (("v1", v1_schema), ("v2", v2_schema)):
+        for collection, detail in (
+            ("tags", "tags/{tag_id}"),
+            ("tag-aliases", "tag-aliases/{alias_id}"),
+            ("vocabularies", "vocabularies/{vocabulary_id}"),
+        ):
+            for path, method in ((collection, "post"), (detail, "patch"), (detail, "delete")):
+                operation = schema["paths"][f"/api/{version}/{path}"][method]
+                assert "requires a tenant-wide grant" in operation["description"]
+                assert "400" not in operation["responses"]
+
+
 @pytest.mark.parametrize("version", ["v1", "v2"])
 def test_operation_ids_are_unique(version):
     schema = generate(version)

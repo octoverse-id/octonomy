@@ -158,13 +158,12 @@ Mutation requests may also include:
 X-Actor-ID: svc-catalog
 ```
 
-Create a local service token with tenant/application grants:
+Create a local service token for the whole tenant, which the shared-row examples below need:
 
 ```bash
 python manage.py create_service_token \
   --name svc-catalog \
   --tenant tenant_demo \
-  --application commerce \
   --scope tags:read \
   --scope tags:write \
   --scope audit:read
@@ -174,6 +173,9 @@ The token is printed once. Octonomy stores only its keyed hash and prefix. `X-Te
 source of truth for tenant isolation, and the authenticated service token must be granted access
 to that tenant and any supplied `application_id`. `X-Actor-ID` is optional; audit logs otherwise
 use the authenticated service client name.
+
+For a service that works in one application, add `--application commerce`. That token can read shared
+rows and assign shared tags, but cannot create or change them.
 
 ## Common Commands
 
