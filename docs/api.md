@@ -76,6 +76,12 @@ Redoc's default theme asks for Roboto and Montserrat, which are **not** fetched 
 Fonts; the page renders in whatever the browser resolves those names to locally, usually its
 default sans-serif.
 
+**Swagger UI does not keep your token.** After a page reload you paste it again. Releases up to
+3.2.3 saved it in the browser's local storage, where it stayed after the tab was closed, and
+upgrading does not remove a copy saved earlier. To clear one, open the page on that browser and run
+`localStorage.removeItem("authorized")` in the developer console, or clear the site's data. If other
+people can use that browser, replace the token too.
+
 **Two of those requests come from inside the bundles, not from the page.** Self-hosting a
 bundle does not change what that bundle asks for at runtime, and both of these ask for
 something — neither URL appears anywhere in the HTML:

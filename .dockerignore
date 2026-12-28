@@ -34,6 +34,7 @@ code-review
 .codex
 .claude
 .gstack
+.omc
 
 # Container + compose definitions
 Dockerfile

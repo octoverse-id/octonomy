@@ -227,3 +227,6 @@ code-review/*
 # Local planning artifact with obsolete namespace review notes.
 /summary.md
 .gstack/
+
+# Local agent session files (oh-my-claudecode): transcript paths and session ids.
+.omc/

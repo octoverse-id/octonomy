@@ -44,7 +44,10 @@ def _swagger_ui_settings(request) -> str:
     return (
         "{"
         '"deepLinking": true, '
-        '"persistAuthorization": true, '
+        # Off, because true makes Swagger UI copy the pasted service token into localStorage.
+        # It then outlives the tab, and service tokens do not expire by default. The cost is
+        # pasting the token again after a reload.
+        '"persistAuthorization": false, '
         '"displayOperationId": true, '
         '"layout": "StandaloneLayout", '
         '"presets": [SwaggerUIBundle.presets.apis, SwaggerUIStandalonePreset], '

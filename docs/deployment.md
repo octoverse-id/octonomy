@@ -283,8 +283,11 @@ kubectl -n octonomy apply -f deploy/kubernetes/dispatcher-cronjob.yaml
 kubectl -n octonomy rollout status deploy/octonomy
 ```
 
-This assumes an ingress controller (the example targets ingress-nginx) and, for automatic TLS,
-cert-manager with a `ClusterIssuer`. Point `DATABASE_URL` at your PostgreSQL (a managed service, or
+This assumes an ingress controller and, for automatic TLS, cert-manager with a `ClusterIssuer`. The
+example's `ingressClassName: nginx` was written for the community
+[ingress-nginx](https://github.com/kubernetes/ingress-nginx) controller, which was retired in March
+2026 and no longer gets security fixes: use a controller that is still maintained and set
+`ingressClassName` to match. Point `DATABASE_URL` at your PostgreSQL (a managed service, or
 an in-cluster operator — this repo does not ship a database chart).
 
 **Upgrades:** bump the image tag in **all three** workloads that use it — `deployment.yaml`,
