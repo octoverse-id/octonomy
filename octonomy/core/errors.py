@@ -1,11 +1,16 @@
 from __future__ import annotations
 
+import logging
 from typing import Any
 
+from django.core.exceptions import ValidationError as DjangoValidationError
+from django.db import DataError
 from django.http import Http404
 from rest_framework import exceptions, status
 from rest_framework.response import Response
 from rest_framework.views import exception_handler as drf_exception_handler
+
+logger = logging.getLogger(__name__)
 
 
 class DomainError(Exception):
@@ -131,6 +136,28 @@ def exception_handler(exc, context):
     if isinstance(exc, Http404):
         return error_response(
             "not_found", "Resource not found.", {}, request, status.HTTP_404_NOT_FOUND
+        )
+
+    if isinstance(exc, DataError | DjangoValidationError):
+        # A value the storage layer cannot hold: a filter that is not a UUID, a NUL byte, a
+        # lone surrogate. The client sent it, so it is a 400, not a server fault. Caught here
+        # rather than per filter so the next filter added is covered too. Only these two
+        # types: every other database error stays a 500.
+        #
+        # Log the type and SQLSTATE but never the exception itself. Its text quotes the
+        # rejected value, which is request data that does not belong in operational logs.
+        logger.warning(
+            "request_value_rejected type=%s sqlstate=%s",
+            type(exc).__name__,
+            getattr(exc.__cause__, "sqlstate", None),
+            extra={"request_id": getattr(request, "request_id", None)},
+        )
+        return error_response(
+            "validation_error",
+            "The request contains a value that is not valid here.",
+            {},
+            request,
+            status.HTTP_400_BAD_REQUEST,
         )
 
     response = drf_exception_handler(exc, context)

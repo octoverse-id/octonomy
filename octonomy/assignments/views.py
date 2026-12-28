@@ -236,6 +236,10 @@ def resource_tags(request, resource_type, resource_id):
         queryset = filter_resource_tags(queryset, request.query_params)
         return paginate(request, queryset, ResourceTagSerializer)
 
+    # The path values are merged into the body below, so the serializer never sees a body that
+    # is not an object and cannot report it.
+    if not isinstance(request.data, dict):
+        raise ValidationError({"non_field_errors": ["Invalid data. Expected a JSON object."]})
     serializer = ResourceReplaceSerializer(
         data={**request.data, "resource_type": resource_type, "resource_id": resource_id},
         context={
