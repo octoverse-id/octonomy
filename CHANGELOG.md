@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- Updated the lockfile to sqlparse 0.6.1 (from 0.6.0), which fixes CVE-2026-112307 (#199). sqlparse
+  is a dependency of Django. Octonomy does not call the affected code, but the required `security`
+  check fails while the older version is locked.
+
 ## [3.2.3] - 2026-12-17
 
 A **patch** release: a Django security update, and two fixes to how the API routes paths. A
