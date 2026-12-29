@@ -9,6 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
+- **A token for one application could change rows shared by the whole tenant** (#199). Naming its own
+  application in the query string (`?application_id=commerce`) let such a token create, rename or
+  deactivate shared tags, vocabularies and aliases (`application_id = null`) on `/api/v1` and
+  `/api/v2`. Deactivating a shared tag also deactivated other applications' aliases of it. These
+  writes now need a tenant-wide grant and otherwise return `400 application_mismatch`. Tenants were
+  never able to reach each other's rows this way.
+  - *Who is affected:* a service that manages shared rows with a token created with
+    `--application`. Give it a token created without `--application`; `docs/api.md` shows how.
+    Reading shared rows and assigning shared tags work as before.
+- **A body `application_id` of `0` skipped the application check** (#199). A token for one
+  application could add or remove assignments in an application named `0` or `0.0`. The check now
+  reads the value the same way it is stored. A list, object or boolean there is a `400` instead of a
+  `500` or an unchecked value.
 - Updated the lockfile to sqlparse 0.6.1 (from 0.6.0), which fixes CVE-2026-112307 (#199). sqlparse
   is a dependency of Django. Octonomy does not call the affected code, but the required `security`
   check fails while the older version is locked.

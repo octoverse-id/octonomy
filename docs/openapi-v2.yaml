@@ -419,6 +419,10 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
     post:
       operationId: api_v2_tag_aliases_create
+      description: A row with `application_id` null is shared by every application
+        in the tenant. Creating, changing or deactivating one requires a tenant-wide
+        grant with `tags:write`; a grant limited to an application gets a 400 with
+        code `application_mismatch`.
       tags:
       - api
       requestBody:
@@ -535,6 +539,10 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
     patch:
       operationId: api_v2_tag_aliases_partial_update
+      description: A row with `application_id` null is shared by every application
+        in the tenant. Creating, changing or deactivating one requires a tenant-wide
+        grant with `tags:write`; a grant limited to an application gets a 400 with
+        code `application_mismatch`.
       parameters:
       - in: path
         name: alias_id
@@ -604,6 +612,10 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
     delete:
       operationId: api_v2_tag_aliases_destroy
+      description: A row with `application_id` null is shared by every application
+        in the tenant. Creating, changing or deactivating one requires a tenant-wide
+        grant with `tags:write`; a grant limited to an application gets a 400 with
+        code `application_mismatch`.
       parameters:
       - in: path
         name: alias_id
@@ -1016,6 +1028,10 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
     post:
       operationId: api_v2_tags_create
+      description: A row with `application_id` null is shared by every application
+        in the tenant. Creating, changing or deactivating one requires a tenant-wide
+        grant with `tags:write`; a grant limited to an application gets a 400 with
+        code `application_mismatch`.
       tags:
       - api
       requestBody:
@@ -1132,6 +1148,10 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
     patch:
       operationId: api_v2_tags_partial_update
+      description: A row with `application_id` null is shared by every application
+        in the tenant. Creating, changing or deactivating one requires a tenant-wide
+        grant with `tags:write`; a grant limited to an application gets a 400 with
+        code `application_mismatch`.
       parameters:
       - in: path
         name: tag_id
@@ -1201,6 +1221,10 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
     delete:
       operationId: api_v2_tags_destroy
+      description: A row with `application_id` null is shared by every application
+        in the tenant. Creating, changing or deactivating one requires a tenant-wide
+        grant with `tags:write`; a grant limited to an application gets a 400 with
+        code `application_mismatch`.
       parameters:
       - in: path
         name: tag_id
@@ -1549,6 +1573,10 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
     post:
       operationId: api_v2_vocabularies_create
+      description: A row with `application_id` null is shared by every application
+        in the tenant. Creating, changing or deactivating one requires a tenant-wide
+        grant with `tags:write`; a grant limited to an application gets a 400 with
+        code `application_mismatch`.
       tags:
       - api
       requestBody:
@@ -1665,6 +1693,10 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
     patch:
       operationId: api_v2_vocabularies_partial_update
+      description: A row with `application_id` null is shared by every application
+        in the tenant. Creating, changing or deactivating one requires a tenant-wide
+        grant with `tags:write`; a grant limited to an application gets a 400 with
+        code `application_mismatch`.
       parameters:
       - in: path
         name: vocabulary_id
@@ -1734,6 +1766,10 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
     delete:
       operationId: api_v2_vocabularies_destroy
+      description: A row with `application_id` null is shared by every application
+        in the tenant. Creating, changing or deactivating one requires a tenant-wide
+        grant with `tags:write`; a grant limited to an application gets a 400 with
+        code `application_mismatch`.
       parameters:
       - in: path
         name: vocabulary_id

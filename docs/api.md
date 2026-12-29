@@ -23,6 +23,23 @@ scoped by tenant, optional application, optional namespace restriction, and API 
 A grant with `application_id = null` allows all applications in that tenant. A grant with a
 specific `application_id` only allows requests that supply the same application scope.
 
+**Changing shared rows needs a tenant-wide grant.** Tags, vocabularies and aliases with
+`application_id = null` belong to every application in the tenant. A grant for one application can
+read them and assign shared tags, but creating, changing or deactivating one returns `400` with code
+`application_mismatch`, whatever `application_id` the query string names. To manage shared rows, use
+a token created without `--application`:
+
+```bash
+python manage.py create_service_token \
+  --name svc-taxonomy-admin \
+  --tenant tenant_demo \
+  --scope tags:read \
+  --scope tags:write
+```
+
+Such a token can write in every application of the tenant, so give it only to the service that
+manages the shared taxonomy.
+
 Namespace grants are fail-closed:
 
 - Omitting namespace arguments creates a global-only grant.

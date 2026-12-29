@@ -6,7 +6,7 @@ from datetime import timedelta
 
 from django.conf import settings
 from django.utils import timezone
-from rest_framework import exceptions
+from rest_framework import exceptions, serializers
 from rest_framework.permissions import BasePermission
 
 from octonomy.core.models import RESERVED_NAMESPACE_TYPE_GLOBAL
@@ -149,6 +149,24 @@ def required_scope_for_request(request, view) -> str:
     raise exceptions.PermissionDenied("Endpoint does not declare a required service scope.")
 
 
+def _body_application_id(value) -> str | None:
+    """The body's ``application_id`` as the serializers will read it.
+
+    Authorization has to judge the value that gets stored, not the raw JSON. ``CharField``
+    turns the number ``0`` into ``"0"`` and strips spaces, so testing the raw value let ``0``
+    through as "no application named" and then wrote into application ``"0"``. Using the same
+    conversion here keeps the check and the write on one value. A type ``CharField`` refuses
+    (list, object, boolean) is a 400 here, exactly as it would be from the serializer.
+    """
+
+    if value is None:
+        return None
+    try:
+        return serializers.CharField().to_internal_value(value)
+    except serializers.ValidationError as exc:
+        raise serializers.ValidationError({"application_id": exc.detail}) from exc
+
+
 def application_ids_from_request(request) -> set[str]:
     application_ids = set()
 
@@ -169,7 +187,7 @@ def application_ids_from_request(request) -> set[str]:
     if request.method not in SAFE_METHODS:
         data = request.data if hasattr(request, "data") else {}
         if isinstance(data, dict):
-            body_application_id = data.get("application_id")
+            body_application_id = _body_application_id(data.get("application_id"))
             if body_application_id:
                 application_ids.add(body_application_id)
 
@@ -242,6 +260,38 @@ def authorized_application_ids(request) -> set[str] | None:
             return None
         application_ids.add(grant.application_id)
     return application_ids
+
+
+def require_row_write_access(request, application_id: str | None) -> None:
+    """Refuse a taxonomy write unless the grant covers the row's own application.
+
+    ``BearerTokenPermission`` checks the application the *request* names. That is not always
+    the row's: ``?application_id=commerce`` satisfies a commerce grant while the body, or the
+    row behind the URL, has ``application_id = NULL``. A NULL row is shared by every
+    application in the tenant, so changing one needs a tenant-wide grant; otherwise the
+    least-trusted application could rename or deactivate what all the others use, and
+    deactivating a shared tag also deactivates other applications' aliases. Reading shared
+    rows and assigning shared tags stay open to application grants.
+
+    Call it with the value about to be stored (create) or the fetched row's value
+    (update, deactivate), before anything is written.
+    """
+
+    allowed = authorized_application_ids(request)
+    if allowed is None or application_id in allowed:
+        return
+
+    from octonomy.core.errors import ApplicationMismatchError
+
+    if application_id is None:
+        raise ApplicationMismatchError(
+            "Tenant-wide grant is required to write shared rows.",
+            {"application_id": ["Tenant-wide grant is required."]},
+        )
+    raise ApplicationMismatchError(
+        "Service client is not granted access to this application.",
+        {"application_id": ["Application is not granted for this service client."]},
+    )
 
 
 def authorized_scope_contexts(

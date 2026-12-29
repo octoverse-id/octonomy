@@ -12,6 +12,7 @@ from octonomy.core.auth import (
     application_ids_from_request,
     request_authorizes_global_references,
     request_include_global,
+    require_row_write_access,
     require_scopes,
 )
 from octonomy.core.pagination import OctonomyLimitOffsetPagination
@@ -26,6 +27,7 @@ from octonomy.core.selectors import (
 )
 from octonomy.core.serializers import response_serializer_context
 from octonomy.core.versioning import usage_count_mode_for_request
+from octonomy.openapi.schema import SHARED_ROW_WRITE_DESCRIPTION
 from octonomy.tags.selectors import apply_usage_counts, filter_tags, tags_for_tenant
 from octonomy.tags.serializers import TagPatchSerializer, TagSerializer, TagWriteSerializer
 from octonomy.tags.services import create_tag, deactivate_tag, update_tag
@@ -77,7 +79,12 @@ def get_tag_or_404(
     ],
     responses=TagSerializer(many=True),
 )
-@extend_schema(methods=["POST"], request=TagWriteSerializer, responses={201: TagSerializer})
+@extend_schema(
+    methods=["POST"],
+    description=SHARED_ROW_WRITE_DESCRIPTION,
+    request=TagWriteSerializer,
+    responses={201: TagSerializer},
+)
 @require_scopes(get="tags:read", post="tags:write")
 @api_view(["GET", "POST"])
 def tags_collection(request):
@@ -112,6 +119,7 @@ def tags_collection(request):
         },
     )
     serializer.is_valid(raise_exception=True)
+    require_row_write_access(request, serializer.validated_data.get("application_id"))
     # Persist the request's namespace on create so an enabled namespaced write
     # lands in the caller's scope; for global requests this injects nulls.
     tag = create_tag(
@@ -133,8 +141,13 @@ def tags_collection(request):
 
 
 @extend_schema(methods=["GET"], responses=TagSerializer)
-@extend_schema(methods=["PATCH"], request=TagPatchSerializer, responses=TagSerializer)
-@extend_schema(methods=["DELETE"], responses={204: None})
+@extend_schema(
+    methods=["PATCH"],
+    description=SHARED_ROW_WRITE_DESCRIPTION,
+    request=TagPatchSerializer,
+    responses=TagSerializer,
+)
+@extend_schema(methods=["DELETE"], description=SHARED_ROW_WRITE_DESCRIPTION, responses={204: None})
 @require_scopes(get="tags:read", patch="tags:write", delete="tags:write")
 @api_view(["GET", "PATCH", "DELETE"])
 def tag_detail(request, tag_id):
@@ -166,6 +179,7 @@ def tag_detail(request, tag_id):
         )
         return data_response(TagSerializer(tag, context=response_serializer_context(request)).data)
 
+    require_row_write_access(request, tag.application_id)
     if request.method == "DELETE":
         deactivate_tag(tag, build_audit_context(request))
         return Response(status=status.HTTP_204_NO_CONTENT)

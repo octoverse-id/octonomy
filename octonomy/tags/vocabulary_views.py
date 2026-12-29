@@ -7,7 +7,12 @@ from rest_framework.response import Response
 
 from octonomy.core.api import api_view
 from octonomy.core.audit import build_audit_context
-from octonomy.core.auth import GLOBAL_SCOPE, request_include_global, require_scopes
+from octonomy.core.auth import (
+    GLOBAL_SCOPE,
+    request_include_global,
+    require_row_write_access,
+    require_scopes,
+)
 from octonomy.core.pagination import OctonomyLimitOffsetPagination
 from octonomy.core.responses import data_response
 from octonomy.core.selectors import (
@@ -19,6 +24,7 @@ from octonomy.core.selectors import (
     update_data_with_body_scope,
 )
 from octonomy.core.serializers import response_serializer_context
+from octonomy.openapi.schema import SHARED_ROW_WRITE_DESCRIPTION
 from octonomy.tags.vocabulary_selectors import filter_vocabularies, vocabularies_for_tenant
 from octonomy.tags.vocabulary_serializers import (
     VocabularyPatchSerializer,
@@ -77,6 +83,7 @@ def get_vocabulary_or_404(
 )
 @extend_schema(
     methods=["POST"],
+    description=SHARED_ROW_WRITE_DESCRIPTION,
     request=VocabularyWriteSerializer,
     responses={201: VocabularySerializer},
 )
@@ -102,6 +109,7 @@ def vocabularies_collection(request):
 
     serializer = VocabularyWriteSerializer(data=create_payload_with_scope(request, scope_context))
     serializer.is_valid(raise_exception=True)
+    require_row_write_access(request, serializer.validated_data.get("application_id"))
     vocabulary = create_vocabulary(
         tenant_id,
         scoped_create_data(serializer, scope_context),
@@ -114,8 +122,13 @@ def vocabularies_collection(request):
 
 
 @extend_schema(methods=["GET"], responses=VocabularySerializer)
-@extend_schema(methods=["PATCH"], request=VocabularyPatchSerializer, responses=VocabularySerializer)
-@extend_schema(methods=["DELETE"], responses={204: None})
+@extend_schema(
+    methods=["PATCH"],
+    description=SHARED_ROW_WRITE_DESCRIPTION,
+    request=VocabularyPatchSerializer,
+    responses=VocabularySerializer,
+)
+@extend_schema(methods=["DELETE"], description=SHARED_ROW_WRITE_DESCRIPTION, responses={204: None})
 @require_scopes(get="tags:read", patch="tags:write", delete="tags:write")
 @api_view(["GET", "PATCH", "DELETE"])
 def vocabulary_detail(request, vocabulary_id):
@@ -139,6 +152,7 @@ def vocabulary_detail(request, vocabulary_id):
             VocabularySerializer(vocabulary, context=response_serializer_context(request)).data
         )
 
+    require_row_write_access(request, vocabulary.application_id)
     if request.method == "DELETE":
         deactivate_vocabulary(vocabulary, build_audit_context(request))
         return Response(status=status.HTTP_204_NO_CONTENT)

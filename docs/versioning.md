@@ -62,6 +62,13 @@ in-place change to a live contract):
 - Tightening validation so previously-accepted requests now fail.
 - Changing default behavior, error codes, or response semantics that callers rely on.
 
+**Exception: closing an authorization hole is a fix.** When a request succeeds only because a
+permission check was missing or could be bypassed, refusing it is a patch on every supported
+surface, not a breaking change. Shipping it only on a new `/api/<next>` would leave the hole open on
+the surfaces people use. The `CHANGELOG.md` entry goes under **Security** and says who is affected
+and what to do instead. This matches the release criteria in [`release.md`](release.md). It covers
+authorization only: stricter validation of an authorized request is still breaking.
+
 ### Package major vs. REST URL surface — they are decoupled
 A package **major** signals a backward-incompatible change *somewhere* in what the package requires
 or delivers. That is **not** always a REST contract break, and it does **not** automatically mint a

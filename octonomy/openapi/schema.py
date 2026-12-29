@@ -116,6 +116,14 @@ NAMESPACE_API_DISABLED_RESPONSE = {
     "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}},
 }
 
+# The grant rule behind require_row_write_access (core/auth.py). Text only: no operation in
+# either schema lists its 400s, so adding one here would be an additive contract change.
+SHARED_ROW_WRITE_DESCRIPTION = (
+    "A row with `application_id` null is shared by every application in the tenant. Creating, "
+    "changing or deactivating one requires a tenant-wide grant with `tags:write`; a grant "
+    "limited to an application gets a 400 with code `application_mismatch`."
+)
+
 # Scope immutability (NS-1): a PATCH that changes application_id/namespace_type/
 # namespace_id is rejected on every scoped detail endpoint, on both API versions.
 SCOPE_IMMUTABLE_RESPONSE = {

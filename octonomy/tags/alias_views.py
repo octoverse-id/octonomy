@@ -12,6 +12,7 @@ from octonomy.core.auth import (
     application_ids_from_request,
     request_authorizes_global_references,
     request_include_global,
+    require_row_write_access,
     require_scopes,
 )
 from octonomy.core.pagination import OctonomyLimitOffsetPagination
@@ -28,6 +29,7 @@ from octonomy.core.selectors import (
 from octonomy.core.serializers import response_serializer_context
 from octonomy.core.validators import validate_external_id, validate_slug_like
 from octonomy.core.versioning import usage_count_mode_for_request
+from octonomy.openapi.schema import SHARED_ROW_WRITE_DESCRIPTION
 from octonomy.tags.alias_selectors import aliases_for_tenant, filter_aliases
 from octonomy.tags.alias_serializers import (
     TagAliasPatchSerializer,
@@ -98,6 +100,7 @@ def maybe_validate_application_id(request) -> str | None:
 )
 @extend_schema(
     methods=["POST"],
+    description=SHARED_ROW_WRITE_DESCRIPTION,
     request=TagAliasWriteSerializer,
     responses={201: TagAliasSerializer},
 )
@@ -131,6 +134,7 @@ def aliases_collection(request):
         },
     )
     serializer.is_valid(raise_exception=True)
+    require_row_write_access(request, serializer.validated_data.get("application_id"))
     alias = create_tag_alias(
         tenant_id,
         scoped_create_data(serializer, scope_context),
@@ -143,8 +147,13 @@ def aliases_collection(request):
 
 
 @extend_schema(methods=["GET"], responses=TagAliasSerializer)
-@extend_schema(methods=["PATCH"], request=TagAliasPatchSerializer, responses=TagAliasSerializer)
-@extend_schema(methods=["DELETE"], responses={204: None})
+@extend_schema(
+    methods=["PATCH"],
+    description=SHARED_ROW_WRITE_DESCRIPTION,
+    request=TagAliasPatchSerializer,
+    responses=TagAliasSerializer,
+)
+@extend_schema(methods=["DELETE"], description=SHARED_ROW_WRITE_DESCRIPTION, responses={204: None})
 @require_scopes(get="tags:read", patch="tags:write", delete="tags:write")
 @api_view(["GET", "PATCH", "DELETE"])
 def alias_detail(request, alias_id):
@@ -168,6 +177,7 @@ def alias_detail(request, alias_id):
             TagAliasSerializer(alias, context=response_serializer_context(request)).data
         )
 
+    require_row_write_access(request, alias.application_id)
     if request.method == "DELETE":
         deactivate_tag_alias(alias, build_audit_context(request))
         return Response(status=status.HTTP_204_NO_CONTENT)
