@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.2.4] - 2026-12-29
+
+A **security** patch release. **Upgrade if any service token is limited to one application**
+(created with `--application`): from 1.0.0 to 3.2.3, such a token could change tags, vocabularies
+and aliases shared by the whole tenant. The advisory is [GHSA-h8qf-pjmg-j8vr]. No new endpoint,
+setting, system check or dependency; no database migration. Both generated OpenAPI schemas differ
+from 3.2.3 only in `info.version` and a new description on the tag, vocabulary and alias writes.
+Rollback is a redeploy of 3.2.3, which reopens the holes fixed here; no data changes either way.
+
+**Operator note.** Before upgrading, find the services that manage shared rows with a token created
+with `--application`, and give each a token created without it. Otherwise those writes get
+`400 application_mismatch` after the upgrade. To look for past changes to shared rows, run the query
+in the advisory.
+
 ### Security
 
 - **A token for one application could change rows shared by the whole tenant** (#199). Naming its own
@@ -43,6 +57,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The Kubernetes example and guide now say that the community `ingress-nginx` controller was retired
   in March 2026 and no longer gets security fixes (#199).
 - `.omc/` (local agent session files) is ignored by git and left out of the image build (#199).
+- Development tools in the lockfile were updated: urllib3 2.8.0 (#204), certifi 2026.10.18 (#206),
+  msgpack 1.2.3 (#207) and pip 26.2 (#208). None of them is in the image.
 
 ### Fixed
 
@@ -51,6 +67,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   that is not an object, and an `X-Actor-ID` over 255 characters. An `X-Request-ID` over 100 characters
   used to fail every write and is now cut to 100. Such a request logs `request_value_rejected` with
   the error type and database code, never the value.
+
+[GHSA-h8qf-pjmg-j8vr]: https://github.com/octoverse-id/octonomy/security/advisories/GHSA-h8qf-pjmg-j8vr
 
 ## [3.2.3] - 2026-12-17
 
@@ -783,7 +801,8 @@ Initial public release.
 - OpenAPI schema and Swagger/ReDoc docs via drf-spectacular.
 - Apache License 2.0.
 
-[Unreleased]: https://github.com/octoverse-id/octonomy/compare/v3.2.3...HEAD
+[Unreleased]: https://github.com/octoverse-id/octonomy/compare/v3.2.4...HEAD
+[3.2.4]: https://github.com/octoverse-id/octonomy/compare/v3.2.3...v3.2.4
 [3.2.3]: https://github.com/octoverse-id/octonomy/compare/v3.2.2...v3.2.3
 [3.2.2]: https://github.com/octoverse-id/octonomy/compare/v3.2.1...v3.2.2
 [3.2.1]: https://github.com/octoverse-id/octonomy/compare/v3.2.0...v3.2.1
