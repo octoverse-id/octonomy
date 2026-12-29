@@ -95,6 +95,11 @@ def build_audit_log(
         )
         return None
 
+    row_metadata = dict(metadata or {})
+    if audit_context.service_client_id is not None:
+        # Written last so no caller-provided metadata can stand in for the real client.
+        row_metadata["service_client_id"] = str(audit_context.service_client_id)
+
     return AuditLog(
         tenant_id=tenant_id,
         application_id=application_id,
@@ -110,7 +115,7 @@ def build_audit_log(
         request_id=audit_context.request_id,
         operation_id=audit_context.operation_id,
         changes=changes or {},
-        metadata=metadata or {},
+        metadata=row_metadata,
     )
 
 

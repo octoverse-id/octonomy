@@ -22,6 +22,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   application could add or remove assignments in an application named `0` or `0.0`. The check now
   reads the value the same way it is stored. A list, object or boolean there is a `400` instead of a
   `500` or an unchecked value.
+- **Audit rows now record which token made the change** (#199). `X-Actor-ID` is set by the caller, so
+  any token holder could sign a row as someone else, including as the admin console, and the row kept
+  no trace of the real client. API writes now also store `metadata.service_client_id`, which the
+  caller cannot set. Existing rows are unchanged.
 - Updated the lockfile to sqlparse 0.6.1 (from 0.6.0), which fixes CVE-2026-112307 (#199). sqlparse
   is a dependency of Django. Octonomy does not call the affected code, but the required `security`
   check fails while the older version is locked.
@@ -39,6 +43,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The Kubernetes example and guide now say that the community `ingress-nginx` controller was retired
   in March 2026 and no longer gets security fixes (#199).
 - `.omc/` (local agent session files) is ignored by git and left out of the image build (#199).
+
+### Fixed
+
+- **Malformed values return `400 validation_error` instead of an HTML `500`** (#199): a filter that is
+  not a valid id (such as `?parent_id=abc`), a NUL byte or an unpaired surrogate, a resource-tags body
+  that is not an object, and an `X-Actor-ID` over 255 characters. An `X-Request-ID` over 100 characters
+  used to fail every write and is now cut to 100. Such a request logs `request_value_rejected` with
+  the error type and database code, never the value.
 
 ## [3.2.3] - 2026-12-17
 

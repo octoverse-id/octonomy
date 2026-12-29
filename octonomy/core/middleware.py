@@ -13,13 +13,18 @@ logger = logging.getLogger("octonomy.requests")
 VARY_HEADERS = ("Authorization", "X-Tenant-ID", "X-Namespace-Type", "X-Namespace-ID")
 CACHEABLE_METHODS = frozenset({"GET", "HEAD"})
 
+# The width of request_id on audit and outbox rows. A longer inbound id is cut, not refused:
+# proxies add this header on their own, and refusing it would fail every write behind one.
+REQUEST_ID_MAX_LENGTH = 100
+
 
 class RequestContextMiddleware:
     def __init__(self, get_response):
         self.get_response = get_response
 
     def __call__(self, request):
-        request.request_id = request.headers.get("X-Request-ID") or f"req_{uuid.uuid4().hex}"
+        inbound_request_id = request.headers.get("X-Request-ID", "")[:REQUEST_ID_MAX_LENGTH]
+        request.request_id = inbound_request_id or f"req_{uuid.uuid4().hex}"
         request.tenant_id = request.headers.get("X-Tenant-ID")
 
         started_at = time.monotonic()

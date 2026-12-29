@@ -98,8 +98,11 @@ rows.
 
 Audit actor resolution prefers explicit `X-Actor-ID`, then the authenticated service client name,
 then assignment `assigned_by` for legacy/internal service paths. Service client names are readable
-for operators but mutable, so future audit hardening should add a stable service client id column
-alongside the display actor.
+for operators but mutable, and `X-Actor-ID` is caller-supplied, so the actor is a display value and not
+proof of identity. The proof is `metadata.service_client_id`, which `build_audit_log` takes from the
+authenticated client. A row whose actor starts with `admin:` but which has a `service_client_id` was
+written through the API, not the console. The id lives in `metadata` to avoid a migration on a large
+table; promote it to an indexed column if searching by client becomes routine.
 
 Tag responses expose `usage_count`, computed from current tag assignments rather than persisted on
 the tag row. v1/global responses keep the legacy tenant-wide count. Namespace-aware v2 selector

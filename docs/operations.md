@@ -94,9 +94,9 @@ seconds (`CONN_MAX_AGE`) after the database went away (#177).
 
 ## Logging And Correlation
 
-Logs are structured JSON. Clients may send `X-Request-ID`; otherwise Octonomy generates a request
-id. Mutation APIs also carry `operation_id` through audit logs and outbox events. Use these fields
-together when investigating a request:
+Logs are structured JSON. Clients may send `X-Request-ID`, of which the first 100 characters are kept;
+otherwise Octonomy generates a request id. Mutation APIs also carry `operation_id` through audit logs
+and outbox events. Use these fields together when investigating a request:
 
 - `request_id`
 - `operation_id`
@@ -106,6 +106,12 @@ together when investigating a request:
 - `tag_id`
 - `resource_type`
 - `resource_id`
+
+`actor_id` can be set by the caller. To see which token made a change, read `service_client_id` in the
+audit row's `metadata` and look it up under Service clients in the admin console.
+
+A `request_value_rejected` warning means a request carried a value the database could not hold, such as
+a malformed id or a NUL byte, and got a `400`. It logs the error type and database code, never the value.
 
 ## Service Token Operations
 

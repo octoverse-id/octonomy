@@ -27,7 +27,7 @@ Every published event is a JSON object with the same top-level shape, produced b
 | `aggregate_type` | string | `tag`, `vocabulary`, `tag_alias`, or `tag_assignment`. |
 | `aggregate_id` | string | Id of the aggregate the event is about. |
 | `operation_id` | string (UUID) \| null | Correlates every event/audit row emitted by one request. Bulk and replace operations share one `operation_id`. |
-| `request_id` | string \| null | Inbound `X-Request-ID`, if any. |
+| `request_id` | string \| null | Inbound `X-Request-ID` (first 100 characters), or a generated id. |
 | `actor_id` | string \| null | Resolved actor (`X-Actor-ID` or the service client name). |
 | `tag_id` | string (UUID) \| null | Related tag, when applicable. |
 | `resource_type` | string \| null | External resource type for assignment events. |

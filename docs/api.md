@@ -155,7 +155,13 @@ Optional mutation audit actor header:
 X-Actor-ID: svc-catalog
 ```
 
-When `X-Actor-ID` is omitted, audit logs use the authenticated service client name.
+When `X-Actor-ID` is omitted, audit logs use the authenticated service client name. A value over 255
+characters is a `400`.
+
+`X-Actor-ID` is what the caller says, not proof: any valid token can send any name. Each audit row
+written through the API also carries `metadata.service_client_id`, the id of the service client whose
+token made the request. The caller cannot set or change it. Rows written before 3.2.4 do not have it,
+and neither do rows written in the admin console.
 
 ## API Versions and the Namespace Surface (v2)
 
